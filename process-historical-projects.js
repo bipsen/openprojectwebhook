@@ -27,7 +27,7 @@ async function processHistoricalProjects() {
     }
 
     // Filter for Danish project messages
-    const projectMessages = historyResponse.data.messages.filter(msg => 
+    const projectMessages = historyResponse.data.messages.filter(msg =>
       msg.text && msg.text.includes('*Nyt projekt indsendt af*')
     );
 
@@ -38,7 +38,7 @@ async function processHistoricalProjects() {
     let skippedCount = 0;
 
     console.log('⚠️  This will create many projects in OpenProject. Continue? (Press Ctrl+C to cancel)\n');
-    
+
     // Small delay to allow cancellation
     await new Promise(resolve => setTimeout(resolve, 3000));
 
@@ -48,19 +48,19 @@ async function processHistoricalProjects() {
     for (let i = 0; i < projectMessages.length; i++) {
       const message = projectMessages[i];
       const messageDate = new Date(message.ts * 1000).toLocaleDateString();
-      
+
       console.log(`\n🔄 Processing project ${i + 1}/${projectMessages.length} (${messageDate})...`);
-      
+
       try {
         // Parse the project from the Slack message
         const projectData = parseProjectFromMessage(message);
 
         if (projectData) {
           console.log(`   📝 Project: "${projectData.name}" by ${projectData.client}`);
-          
+
           // Create project in OpenProject
           const result = await createOpenProjectProject(projectData);
-          
+
           if (result.success) {
             console.log(`   ✅ Created: "${result.project.name}" (ID: ${result.project.id})`);
             processedCount++;

@@ -9,7 +9,7 @@ class OpenProjectClient {
   constructor() {
     this.baseURL = config.openproject.apiUrl;
     this.apiKey = config.openproject.apiKey;
-    
+
     // Create axios instance with common configuration
     this.client = axios.create({
       baseURL: this.baseURL,
@@ -75,7 +75,7 @@ class OpenProjectClient {
       console.log('📤 Sending project data to OpenProject:', payload);
 
       const response = await this.client.post('/api/v3/projects', payload);
-      
+
       console.log('✅ Project created successfully:', {
         id: response.data.id,
         name: response.data.name,
@@ -99,7 +99,7 @@ class OpenProjectClient {
         const userId = await mapSlackUserToOpenProjectByEmail(projectLeader);
         if (userId) {
           console.log(`👤 Adding project manager: ${projectLeader} -> User ID ${userId}`);
-          
+
           try {
             membershipResult = await this.addProjectMember(response.data.id, userId, 'Project admin');
           } catch (error) {
@@ -116,7 +116,7 @@ class OpenProjectClient {
         const timelineData = parseTimeline(timeline);
         if (timelineData) {
           console.log(`📅 Creating timeline work package: ${timelineData.startDate} - ${timelineData.endDate}`);
-          
+
           try {
             const assigneeId = projectLeader ? await mapSlackUserToOpenProjectByEmail(projectLeader) : null;
             workPackageResult = await this.createTimelineWorkPackage(response.data.id, {
@@ -149,7 +149,7 @@ class OpenProjectClient {
 
     } catch (error) {
       console.error('❌ Error creating OpenProject project:', error.message);
-      
+
       if (error.response) {
         console.error('API Response:', error.response.status, error.response.data);
         return {
@@ -196,7 +196,7 @@ class OpenProjectClient {
       const rolesResponse = await this.client.get('/api/v3/roles');
       const roles = rolesResponse.data._embedded.elements;
       const role = roles.find(r => r.name === roleName) || roles.find(r => r.name === 'Project admin') || roles.find(r => r.name === 'Member') || roles[0];
-      
+
       if (!role) {
         throw new Error('No suitable role found');
       }
@@ -208,10 +208,10 @@ class OpenProjectClient {
       };
 
       const response = await this.client.post('/api/v3/memberships', membershipPayload);
-      
+
       console.log(`✅ Added user ${userId} to project ${projectId} as ${role.name}`);
       return { success: true, membership: response.data };
-      
+
     } catch (error) {
       console.error(`❌ Error adding project member:`, error.response?.data || error.message);
       return { success: false, error: error.message };
@@ -245,10 +245,10 @@ class OpenProjectClient {
       }
 
       const response = await this.client.post('/api/v3/work_packages', workPackagePayload);
-      
+
       console.log(`✅ Created timeline work package: ${workPackageData.name}`);
       return { success: true, workPackage: response.data };
-      
+
     } catch (error) {
       console.error(`❌ Error creating work package:`, error.response?.data || error.message);
       return { success: false, error: error.message };
@@ -265,7 +265,7 @@ class OpenProjectClient {
       const response = await this.client.get('/api/v3/projects', {
         params: { pageSize: 1 } // Just get one project to test
       });
-      
+
       console.log('✅ OpenProject connection successful');
       return {
         success: true,
@@ -274,7 +274,7 @@ class OpenProjectClient {
       };
     } catch (error) {
       console.error('❌ OpenProject connection failed:', error.message);
-      
+
       if (error.response) {
         return {
           success: false,

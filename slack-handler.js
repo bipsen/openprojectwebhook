@@ -9,7 +9,7 @@ async function handleSlackEvent(event) {
   try {
     // Only process messages from the nye-projekter channel
     if (event.type === 'message' && event.channel_type === 'channel') {
-      
+
       // Skip bot messages and message changes
       if (event.bot_id || event.subtype) {
         return;
@@ -23,13 +23,13 @@ async function handleSlackEvent(event) {
 
       // Extract project information from the message
       const projectInfo = parseProjectFromMessage(event.text);
-      
+
       if (projectInfo) {
         console.log('🎯 Project information detected:', projectInfo);
-        
+
         // Create project in OpenProject
         const result = await createOpenProjectProject(projectInfo);
-        
+
         if (result.success) {
           console.log('✅ Project created successfully:', result.project.name);
         } else {
@@ -63,14 +63,14 @@ function parseProjectFromMessage(message) {
   const lowerText = text.toLowerCase();
   const projectKeywords = [
     'nyt projekt',
-    'new project', 
+    'new project',
     'projekt:',
     'project:',
     'opret projekt',
     'create project'
   ];
 
-  const hasProjectKeyword = projectKeywords.some(keyword => 
+  const hasProjectKeyword = projectKeywords.some(keyword =>
     lowerText.includes(keyword)
   );
 
@@ -91,7 +91,7 @@ function parseProjectFromMessage(message) {
   if (!projectName) {
     const lines = text.split('\n');
     const firstLine = lines[0].trim();
-    
+
     // Remove common prefixes
     projectName = firstLine
       .replace(/^(nyt projekt|new project|projekt|project|opret projekt)[\s:]*/i, '')
@@ -128,7 +128,7 @@ function parseProjectFromMessage(message) {
  */
 function parseWorkflowMessage(text) {
   const data = {};
-  
+
   // Extract submitter (who submitted the project)
   const submitterMatch = text.match(/\*Nyt projekt indsendt af\*\s*\n<@([^>]+)>/i);
   if (submitterMatch) {

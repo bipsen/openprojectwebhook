@@ -50,10 +50,10 @@ async function getOpenProjectUserByEmail(email) {
 
         if (response.data._embedded && response.data._embedded.elements) {
             // Find user where login (username) matches the email
-            const matchingUser = response.data._embedded.elements.find(user => 
+            const matchingUser = response.data._embedded.elements.find(user =>
                 user.login && user.login.toLowerCase() === email.toLowerCase()
             );
-            
+
             return matchingUser || null;
         }
 
@@ -73,9 +73,9 @@ async function mapSlackUserToOpenProjectByEmail(slackUserId) {
     try {
         // Clean the user ID (remove @ if present)
         const cleanUserId = slackUserId.replace('@', '').replace('<', '').replace('>', '');
-        
+
         console.log(`🔍 Looking up user: ${cleanUserId}`);
-        
+
         // Get email from Slack
         const email = await getSlackUserEmail(cleanUserId);
         if (!email) {
@@ -138,11 +138,11 @@ function parseTimeline(timeline) {
 // Test function
 async function testEmailMapping() {
     console.log('🧪 Testing email-based user mapping...\n');
-    
+
     // Test with a known user ID
     const testUserId = 'US4DMFJHG'; // From the Slack messages we've seen
     const result = await mapSlackUserToOpenProjectByEmail(testUserId);
-    
+
     console.log(`\\n📊 Result: ${testUserId} -> ${result}`);
 }
 
