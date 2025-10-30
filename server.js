@@ -53,7 +53,7 @@ function verifySlackSignature(req, res, next) {
 app.post('/slack/events', verifySlackSignature, async (req, res) => {
   try {
     const body = JSON.parse(req.body.toString());
-    
+
     // Handle URL verification challenge
     if (body.type === 'url_verification') {
       return res.json({ challenge: body.challenge });

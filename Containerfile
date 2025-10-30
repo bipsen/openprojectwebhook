@@ -1,32 +1,21 @@
-# Dockerfile for OpenProject Slack Webhook
-FROM node:18-alpine
+FROM node:24-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
+RUN useradd -m -u 1000 webhook
 
-# Install dependencies
 RUN npm ci --only=production
 
-# Copy application code
-COPY . .
+COPY --chown=webhook config.js config.js
+COPY --chown=webhook email-user-mapping.js email-user-mapping.js
+COPY --chown=webhook openproject-client.js openproject-client.js
+COPY --chown=webhook package.json package.json
+COPY --chown=webhook packagge-lock.json package-lock.json
+COPY --chown=webhook server.js server.js
+COPY --chown=webhook slack-handler.js slack-handler.js
 
-# Create non-root user
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S webhook -u 1001
-
-# Change ownership of the app directory
-RUN chown -R webhook:nodejs /app
 USER webhook
 
-# Expose port
 EXPOSE 3000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) }).on('error', () => process.exit(1))"
-
-# Start the application
 CMD ["npm", "start"]
